@@ -33,12 +33,20 @@ available_genres = sorted(available_genres)
 # first = cleaned_data.iloc[0]
 # print(first['Genres'])
 
-def selected_genre(genre, inclusive):
-    if(inclusive):
-        return cleaned_data[cleaned_data['Genres'].apply(lambda x: genre in x if isinstance(x, list) else False)].copy()
+def selected_genre(genres, match_all, invert): # inclusive means songs with at least one of the given genres if true, else pick the songs with all tags
+    search_genres = set(genres)
+
+    if match_all:
+        mask = cleaned_data['Genres'].apply(lambda song_genres: search_genres.issubset(set(song_genres)))
     else:
-        return cleaned_data[cleaned_data['Genres'].apply(lambda x: genre not in x if isinstance(x, list) else False)].copy()
+        mask = cleaned_data['Genres'].apply(lambda song_genres: not search_genres.isdisjoint(set(song_genres)))
 
-old_school_hip_hop_test = selected_genre('old school hip hop', False)
+    if invert:
+        mask = ~mask
+    return cleaned_data[mask].copy()
 
-# print(old_school_hip_hop_test['Genres'])
+def get_track_uris(data):
+    return [f"spotify:track:{track_id}" for track_id in data['Track URI'].dropna()]
+
+# if inclusive, if at least one item in the genres matches one of the search filters, take it
+# if at least one of the items in genres dosent match whats in the search filters, avoid it
