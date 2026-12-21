@@ -1,0 +1,1 @@
+# handling Spotify's API, ensuring correct keys and tokens are used for authentication and requests.
